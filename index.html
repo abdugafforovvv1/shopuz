@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="./css/style.css">
+<title>ShopUz — Zamonaviy Do'kon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo" onclick="showPage('home')" style="cursor:pointer">Shop<span>Uz</span></div>
+    <div class="nav-search">
+      <svg class="search-icon" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="searchInput" placeholder="Mahsulot qidiring..." oninput="handleSearch(this.value)">
+    </div>
+    <div class="nav-actions">
+      <button class="nav-btn" onclick="showPage('home')" id="nav-home">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Bosh sahifa
+      </button>
+      <button class="nav-btn" onclick="showPage('cart')" id="nav-cart">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        Savat
+        <span class="cart-badge" id="cartBadge">0</span>
+      </button>
+      <div class="user-menu" onclick="toggleUser()">
+        <div class="user-avatar" id="userAvatar">G</div>
+        <span id="userName">Kirish</span>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== HOME PAGE ===== -->
+<div class="page active" id="page-home">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="hero-tag">🌿 Yangi kolleksiya keldi</div>
+      <h1>Hayotingizni Yaxshilang — Eng Sifatli Mahsulotlar</h1>
+      <p>Minglab mijozlar ishongan do'konimizdan tez yetkazib berish va kafolat bilan xarid qiling</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="scrollToProducts()">Xarid qilish →</button>
+        <button class="btn-outline" onclick="filterProducts('sale')">Chegirmalar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-bar">
+    <div class="stats-inner">
+      <div class="stat"><div class="stat-num">12,000+</div><div class="stat-label">Baxtli mijoz</div></div>
+      <div class="stat"><div class="stat-num">500+</div><div class="stat-label">Mahsulot turi</div></div>
+      <div class="stat"><div class="stat-num">24/7</div><div class="stat-label">Qo'llab-quvvatlash</div></div>
+      <div class="stat"><div class="stat-num">4.9★</div><div class="stat-label">O'rtacha reyting</div></div>
+      <div class="stat"><div class="stat-num">Tekin</div><div class="stat-label">100,000+ so'mdan yetkazish</div></div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-wrap" id="productsSection">
+    <div class="filters-title">Kategoriya bo'yicha</div>
+    <div class="filters">
+      <button class="filter-btn active" onclick="filterProducts('all', this)">Barchasi</button>
+      <button class="filter-btn" onclick="filterProducts('electronics', this)">📱 Elektronika</button>
+      <button class="filter-btn" onclick="filterProducts('clothing', this)">👗 Kiyim</button>
+      <button class="filter-btn" onclick="filterProducts('home', this)">🏠 Uy uchun</button>
+      <button class="filter-btn" onclick="filterProducts('sports', this)">⚽ Sport</button>
+      <button class="filter-btn" onclick="filterProducts('beauty', this)">💄 Go'zallik</button>
+      <button class="filter-btn" onclick="filterProducts('sale', this)">🔥 Chegirma</button>
+    </div>
+  </div>
+
+  <!-- Sort & Count -->
+  <div class="sort-bar">
+    <div class="results-count" id="resultsCount">20 ta mahsulot</div>
+    <select class="sort-select" onchange="sortProducts(this.value)">
+      <option value="default">Standart tartib</option>
+      <option value="price-asc">Narxi: arzondan qimmatga</option>
+      <option value="price-desc">Narxi: qimmatdan arzonga</option>
+      <option value="rating">Reytingi yuqori</option>
+      <option value="name">Nomi bo'yicha A-Z</option>
+    </select>
+  </div>
+
+  <!-- Products Grid (skeletons first) -->
+  <div class="products-section">
+    <div class="products-grid" id="productsGrid">
+      <!-- Skeletons shown briefly -->
+      <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-body"><div class="sk-line" style="height:14px;width:60%;"></div><div class="sk-line" style="height:18px;width:85%;"></div><div class="sk-line" style="height:14px;width:40%;"></div></div></div>
+      <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-body"><div class="sk-line" style="height:14px;width:55%;"></div><div class="sk-line" style="height:18px;width:90%;"></div><div class="sk-line" style="height:14px;width:45%;"></div></div></div>
+      <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-body"><div class="sk-line" style="height:14px;width:65%;"></div><div class="sk-line" style="height:18px;width:75%;"></div><div class="sk-line" style="height:14px;width:50%;"></div></div></div>
+      <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-body"><div class="sk-line" style="height:14px;width:50%;"></div><div class="sk-line" style="height:18px;width:80%;"></div><div class="sk-line" style="height:14px;width:40%;"></div></div></div>
+    </div>
+  </div>
+
+  <!-- Section: Featured -->
+  <div class="section-heading"><h2>🔥 Eng Ko'p Sotilganlar</h2><a onclick="filterProducts('all')">Barchasini ko'rish →</a></div>
+  <div class="products-section">
+    <div class="products-grid" id="featuredGrid"></div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="logo">ShopUz</div>
+          <p>O'zbekistonning ishonchli onlayn do'koni. Sifat va qulay xarid uchun bizni tanlang.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Xarid</h4>
+          <ul>
+            <li><a>Yangi mahsulotlar</a></li>
+            <li><a>Chegirmalar</a></li>
+            <li><a>Eng ko'p sotilgan</a></li>
+            <li><a>Brendlar</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Xizmat</h4>
+          <ul>
+            <li><a>Yetkazib berish</a></li>
+            <li><a>Qaytarish</a></li>
+            <li><a>Kafolat</a></li>
+            <li><a>Bog'lanish</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Kompaniya</h4>
+          <ul>
+            <li><a>Biz haqimizda</a></li>
+            <li><a>Hamkorlik</a></li>
+            <li><a>Vakansiyalar</a></li>
+            <li><a>Blog</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2025 ShopUz. Barcha huquqlar himoyalangan.</p>
+        <div class="payment-icons">
+          <div class="pay-icon">VISA</div>
+          <div class="pay-icon">MC</div>
+          <div class="pay-icon">UzCard</div>
+          <div class="pay-icon">Humo</div>
+          <div class="pay-icon">Click</div>
+          <div class="pay-icon">Payme</div>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ===== DETAIL PAGE ===== -->
+<div class="page" id="page-detail">
+  <div id="detail-content">
+    <!-- Dynamically filled -->
+  </div>
+</div>
+
+<!-- ===== CART PAGE ===== -->
+<div class="page" id="page-cart">
+  <div class="cart-header" style="max-width:1100px;margin:0 auto;padding:40px 24px 0">
+    <h2>🛒 Savatingiz</h2>
+    <p id="cart-subtitle">0 ta mahsulot tanlangan</p>
+  </div>
+  <div style="max-width:1100px;margin:0 auto;padding:24px">
+    <div class="cart-layout">
+      <div id="cart-items-container"></div>
+      <div class="cart-summary">
+        <h3>Buyurtma xulosasi</h3>
+        <div class="summary-row"><span class="summary-label">Mahsulotlar narxi</span><span class="summary-val" id="s-subtotal">0 so'm</span></div>
+        <div class="summary-row"><span class="summary-label">Yetkazib berish</span><span class="summary-val" id="s-shipping">Hisoblanyapti...</span></div>
+        <div class="summary-row"><span class="summary-label">Chegirma</span><span class="summary-val green" id="s-discount">—</span></div>
+        <div class="promo-row">
+          <div style="font-size:13px;font-weight:600;margin-bottom:8px;">Promo-kod</div>
+          <div class="promo-input-wrap">
+            <input class="promo-input" id="promoInput" type="text" placeholder="Masalan: SHOPUZ10">
+            <button class="promo-btn" onclick="applyPromo()">Qo'llash</button>
+          </div>
+          <div id="promoMsg" style="font-size:12px;margin-top:6px;"></div>
+        </div>
+        <div class="summary-row total"><span>Jami</span><span id="s-total">0 so'm</span></div>
+        <button class="checkout-btn" id="checkout-btn" onclick="showPage('checkout')">Buyurtma berish →</button>
+        <div class="secure-note">🔒 Xavfsiz to'lov • SSL himoyalangan</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CHECKOUT PAGE ===== -->
+<div class="page" id="page-checkout">
+  <div class="checkout-layout" style="max-width:1100px;margin:0 auto;padding:40px 24px">
+    <div class="checkout-form-section">
+      <h2>Buyurtmani rasmiylashtirish</h2>
+      <p>Barcha maydonlarni to'ldiring va buyurtmangizni tasdiqlang</p>
+
+      <!-- Contact -->
+      <div class="form-section">
+        <h3><span class="form-section-num">1</span> Aloqa ma'lumotlari</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Ism *</label>
+            <input class="form-input" id="f-name" type="text" placeholder="Sardor">
+          </div>
+          <div class="form-group">
+            <label>Familiya *</label>
+            <input class="form-input" id="f-surname" type="text" placeholder="Rahimov">
+          </div>
+          <div class="form-group">
+            <label>Telefon raqam *</label>
+            <input class="form-input" id="f-phone" type="tel" placeholder="+998 90 123 45 67">
+          </div>
+          <div class="form-group">
+            <label>Email *</label>
+            <input class="form-input" id="f-email" type="email" placeholder="sardor@email.com">
+          </div>
+        </div>
+      </div>
+
+      <!-- Address -->
+      <div class="form-section">
+        <h3><span class="form-section-num">2</span> Yetkazib berish manzili</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Viloyat *</label>
+            <select class="form-input" id="f-region">
+              <option value="">Tanlang...</option>
+              <option>Toshkent shahri</option>
+              <option>Toshkent viloyati</option>
+              <option>Samarqand viloyati</option>
+              <option>Buxoro viloyati</option>
+              <option>Andijon viloyati</option>
+              <option>Farg'ona viloyati</option>
+              <option>Namangan viloyati</option>
+              <option>Qashqadaryo viloyati</option>
+              <option>Surxondaryo viloyati</option>
+              <option>Xorazm viloyati</option>
+              <option>Navoiy viloyati</option>
+              <option>Jizzax viloyati</option>
+              <option>Sirdaryo viloyati</option>
+              <option>Qoraqalpog'iston</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Shahar/tuman *</label>
+            <input class="form-input" id="f-city" type="text" placeholder="Chilonzor tumani">
+          </div>
+          <div class="form-group full">
+            <label>Ko'cha, uy, xonadon *</label>
+            <input class="form-input" id="f-address" type="text" placeholder="Navruz ko'chasi 15-uy, 42-xona">
+          </div>
+          <div class="form-group full">
+            <label>Qo'shimcha (ixtiyoriy)</label>
+            <input class="form-input" id="f-note" type="text" placeholder="Qabulxona orqali kirish, 3-qavat...">
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment -->
+      <div class="form-section">
+        <h3><span class="form-section-num">3</span> To'lov usuli</h3>
+        <div class="payment-methods">
+          <label class="payment-option selected" id="pay-card" onclick="selectPayment('card')">
+            <input type="radio" name="payment" value="card" checked>
+            <div>
+              <div class="payment-option-label">💳 Karta orqali</div>
+              <div style="font-size:12px;color:var(--text3)">Visa, Mastercard, UzCard, Humo</div>
+            </div>
+          </label>
+          <label class="payment-option" id="pay-click" onclick="selectPayment('click')">
+            <input type="radio" name="payment" value="click">
+            <div class="payment-option-label">⚡ Click</div>
+          </label>
+          <label class="payment-option" id="pay-payme" onclick="selectPayment('payme')">
+            <input type="radio" name="payment" value="payme">
+            <div class="payment-option-label">💙 Payme</div>
+          </label>
+          <label class="payment-option" id="pay-cash" onclick="selectPayment('cash')">
+            <input type="radio" name="payment" value="cash">
+            <div>
+              <div class="payment-option-label">💵 Naqd pul (yetkazganda)</div>
+              <div style="font-size:12px;color:var(--text3)">Kuryerga qo'lda to'lash</div>
+            </div>
+          </label>
+        </div>
+        <div class="card-fields" id="card-fields">
+          <div class="form-group">
+            <label>Karta raqami</label>
+            <input class="form-input" id="f-card" type="text" placeholder="8600 0000 0000 0000" maxlength="19" oninput="formatCard(this)">
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Muddati</label>
+              <input class="form-input" id="f-expiry" type="text" placeholder="MM/YY" maxlength="5" oninput="formatExpiry(this)">
+            </div>
+            <div class="form-group">
+              <label>CVV</label>
+              <input class="form-input" id="f-cvv" type="password" placeholder="•••" maxlength="3">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="place-order-btn" onclick="placeOrder()">
+        🛡️ Buyurtmani tasdiqlash
+      </button>
+      <div style="text-align:center;font-size:12px;color:var(--text3);margin-top:12px;">
+        Buyurtma berib, siz <a style="color:var(--accent)">foydalanish shartlari</a> bilan roziligingizni bildirasiz
+      </div>
+    </div>
+
+    <!-- Right: order summary -->
+    <div class="checkout-summary">
+      <h3>Buyurtma tarkibi</h3>
+      <div class="summary-items" id="checkout-items"></div>
+      <div class="checkout-divider"></div>
+      <div class="summary-row"><span class="summary-label">Mahsulotlar</span><span id="cs-sub">0 so'm</span></div>
+      <div class="summary-row"><span class="summary-label">Yetkazib berish</span><span id="cs-ship">Tekin</span></div>
+      <div class="summary-row"><span class="summary-label">Chegirma</span><span class="summary-val green" id="cs-disc">—</span></div>
+      <div class="checkout-divider"></div>
+      <div class="summary-row total"><span>JAMI</span><span id="cs-total">0 so'm</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Success Modal -->
+<div class="modal-overlay" id="successModal">
+  <div class="modal">
+    <div class="success-icon">✅</div>
+    <h2>Buyurtma qabul qilindi!</h2>
+    <p>Tabriklaymiz! Sizning buyurtmangiz muvaffaqiyatli rasmiylashtirildi.</p>
+    <p style="font-size:13px;color:var(--text3);">Kuryer 1-3 ish kuni ichida siz bilan bog'lanadi.</p>
+    <div class="modal-order-id" id="orderIdDisplay">#SHZ-000000</div>
+    <div class="modal-actions">
+      <button class="modal-btn-primary" onclick="closeModal()">Davom etish →</button>
+      <button class="modal-btn-secondary" onclick="showPage('home')">Bosh sahifaga qaytish</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toast-icon">✓</span>
+  <span id="toast-msg">Mahsulot savatga qo'shildi</span>
+</div>
+
+<script src="./js/script.js"></script>
+
+</body>
+</html>
